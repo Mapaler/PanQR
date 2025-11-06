@@ -25,7 +25,9 @@ body {
 hr {
   margin: 8px 0;
 }
-
+h1 {
+	text-align: center;
+}
 /* iframe 占据剩余所有空间 */
 #svgimg {
   flex: 1; /* 关键：伸展填满剩余空间 */

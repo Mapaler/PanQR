@@ -31,8 +31,6 @@ function main(){
 			//field.disabled = disable;
 			field.classList.toggle(className_displayNone, disable);
 		});
-		const data2 = new FormData(this);
-		console.log(data2);
 		const xpass = data.get("xpass");
 		let svgUrl;
 		if (storageMode === "original") {
@@ -103,8 +101,8 @@ function generateSvgUrl(data, xpass) {
 	} else {
 		const {surl, pwd, domain} = data;
 		if (domain && domain !== "pan.baidu.com") url.searchParams.set("d", domain);
-		url.searchParams.set("s", encryptToUrlSafe(surl, xpass));
-		url.searchParams.set("p", encryptToUrlSafe(pwd, xpass));
+		url.searchParams.set("s", xpass ? encryptToUrlSafe(surl, xpass) : surl);
+		url.searchParams.set("p", xpass ? encryptToUrlSafe(pwd, xpass) : pwd);
 	}
 	return url;
 }

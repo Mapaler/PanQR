@@ -36,7 +36,11 @@ function parseURL(url){
 	}
 	const surl = url.searchParams.get("s") ?? url.searchParams.get("surl");
 	const pwd = url.searchParams.get("p") ?? url.searchParams.get("pwd");
-	const domain = url.searchParams.get("d") ?? url.searchParams.get("domain") ;
+	const domain = url.searchParams.get("d") ?? url.searchParams.get("domain") ?? "pan.baidu.com";
 	if (!surl) return 0x1bf52.toString();
-	return panUrl(decryptFromUrlSafe(surl, xpass), decryptFromUrlSafe(pwd, xpass), domain);
+	return panUrl(
+		xpass ? decryptFromUrlSafe(surl, xpass) : surl,
+		xpass ? decryptFromUrlSafe(pwd, xpass) : pwd,
+		domain
+	);
 }

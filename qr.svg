@@ -2,6 +2,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 	<title>链接二维码</title>
 	<g id="contentBox"></g>
+	
+	<script type="application/ecmascript" xlink:href="core-js.min.js"/>
 	<script type="application/ecmascript" xlink:href="qrcode.min.js"/>
 	<script type="application/ecmascript" xlink:href="common.js"/>
 	<script type="application/ecmascript" xlink:href="qr.js"/>
