@@ -1,0 +1,86 @@
+:root {
+	--hover-color: #FF333344;
+}
+.display-none {
+	display:none !important;
+}
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+/* 让 body 成为 flex 容器，垂直排列 */
+body {
+  display: flex;
+  flex-direction: column;
+}
+/* 表单占紧凑高度，但允许内部滚动（如果需要） */
+#form_input {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto; /* 不伸展，只占内容所需高度 */
+  padding: 0 16px; /* 可选：内边距 */
+  gap: 12px; /* 可选：fieldset 之间间距 */
+}
+hr {
+  margin: 8px 0;
+}
+
+/* iframe 占据剩余所有空间 */
+#svgimg {
+  flex: 1; /* 关键：伸展填满剩余空间 */
+  min-height: 200px; /* 允许 iframe 在小空间中收缩 */
+  border: none; /* 可选：加边框更清晰 */
+  margin-top: 8px; /* 可选：与上方 label 的间距 */
+}
+
+fieldset {
+	border-radius: 5px;
+}
+#original_text,
+#paste {
+	box-sizing: border-box;
+	width: 100%;
+	height: 100px;
+	resize: vertical;
+}
+#field_storage_mode label:hover {
+	background-color: var(--hover-color);
+}
+#svgimg {
+	box-sizing: border-box;
+	width: 100%;
+}
+#svglink {
+	cursor: pointer;
+}
+#svglink:hover {
+	background-color: var(--hover-color);
+}
+
+.id-pwd-row {
+	display: flex;
+	gap: 8px;
+}
+
+.id-pwd-row > label {
+	display: flex;
+	align-items: center;
+	flex: 1; /* 默认先让两个 label 均分，后面再调整比例 */
+}
+
+.id-pwd-row > label {
+	flex: 2;
+}
+.id-pwd-row > label:first-child {
+	flex: 1;
+}
+.id-pwd-row > label:last-child {
+	flex: 1;
+}
+
+.id-pwd-row input {
+	flex: 1;
+	min-width: 0; /* 防止 input 在窄容器中溢出 */
+	margin-left: 4px; /* 可选：文字和输入框之间加点空隙 */
+}

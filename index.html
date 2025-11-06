@@ -1,0 +1,46 @@
+<!doctype html>
+<html>
+
+<head>
+	<meta charset="utf-8">
+	<title>生成网盘二维码图片链接</title>
+	<script type="text/javascript" src="common.js"></script>
+	<script type="text/javascript" src="index.js"></script>
+	<link href="index.css" rel="stylesheet" type="text/css">
+</head>
+
+<body>
+	<h1>生成网盘二维码图片链接</h1>
+	<form id="form_input">
+		<fieldset id="field_storage_mode">
+			<legend>储存模式</legend>
+			<label for="mode_shareId"><input type="radio" id="mode_shareId" name="storage_mode" value="surl" checked />仅网盘分享ID</label>
+			<label for="mode_originalText"><input type="radio" id="mode_originalText" name="storage_mode" value="original" />完整原始文本</label>
+		</fieldset>
+		<fieldset>
+			<legend>混淆加密</legend>
+			<label for="xpass">文本密码</label><input id="xpass" name="xpass" type="text" placeholder="留空则不加密" />
+			（使用此密码对分享内容简单异或混淆后储存，留空则不混淆内容）
+		</fieldset>
+		<fieldset id="storage_mode_original">
+			<legend>原始文本</legend>
+			<textarea id="original_text" name="original_text"></textarea>
+		</fieldset>
+		<fieldset id="storage_mode_surl">
+			<legend>网盘ID</legend>
+			<label for="paste">粘贴网盘链接快速识别</label>
+			<textarea id="paste"></textarea>
+			<div class="id-pwd-row">
+				<label for="domain">网站域名：<input id="domain" name="domain" type="text" /></label>
+				<label for="surl">分享ID：<input id="surl" name="surl" type="text" /></label>
+				<label for="pwd">提取码：<input id="pwd" name="pwd" type="text" /></label>
+			</div>
+			<label>网盘链接：<output id="panlink" name="panlink"></output></label>
+		</fieldset>
+		<hr />
+		<label>图片链接：<br /><output id="svglink" name="svglink" title="点击复制">qr.svg</output></label>
+	</form>
+	<iframe id="svgimg" src="qr.svg"></iframe>
+</body>
+
+</html>
