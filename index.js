@@ -6,6 +6,7 @@ function main() {
 	const form = document.getElementById("form_input");
 	const xpass = document.getElementById("xpass");
 	const svglink = document.getElementById("svglink");
+	const svglinkIframe = document.getElementById("svglink_iframe");
 	const svgimg = document.getElementById("svgimg");
 	const panlink = document.getElementById("panlink");
 	const paste = document.getElementById("paste");
@@ -13,10 +14,6 @@ function main() {
 	const surlInput = document.getElementById("surl");
 	const pwdInput = document.getElementById("pwd");
 	const pasteGenerateBtn = document.getElementById("paste_generate_btn");
-
-	if (!domainInput.value) {
-		domainInput.value = DEFAULT_DOMAIN;
-	}
 
 	const storageModeFieldsets = [
 		document.getElementById("storage_mode_surl"),
@@ -53,9 +50,12 @@ function main() {
 			}
 
 			if (svgUrl) {
-				const svgHref = svgUrl.toString();
-				svglink.textContent = svgHref;
-				svgimg.src = svgHref;
+				const linkWithoutPwd = svgUrl.toString();
+				const linkWithPwd = buildLinkWithPassword(linkWithoutPwd, xpassValue);
+				const iframeSnippet = buildIframeSnippet(linkWithPwd);
+				svglink.textContent = linkWithPwd;
+				svglinkIframe.textContent = iframeSnippet;
+				svgimg.src = linkWithPwd;
 			}
 		} catch (error) {
 			console.error("生成预览失败", error);
@@ -97,6 +97,7 @@ function main() {
 	form.addEventListener("change", bindAsyncUpdate);
 	form.addEventListener("input", bindAsyncUpdate);
 	svglink.addEventListener("click", () => copyOutput(svglink));
+	svglinkIframe.addEventListener("click", () => copyOutput(svglinkIframe));
 
 	paste.addEventListener("input", (event) => {
 		parseAndFillPanFields(event.target.value);
@@ -153,10 +154,23 @@ async function generateSvgUrl(data, xpass) {
 	const url = new URL("qr.svg", location);
 	const payload = buildPayload(data);
 	if (!payload) return null;
-	const token = await createPayloadToken(payload, xpass);
-	url.searchParams.set("token", token);
-	url.searchParams.set("mode", payload.type);
+	const encodedPayload = await encodePayloadForUrl(payload, xpass);
+	if (encodedPayload) {
+		url.searchParams.set("d", encodedPayload);
+	}
 	return url;
+}
+
+function buildLinkWithPassword(baseHref, password) {
+	if (!password) return baseHref;
+	const url = new URL(baseHref, location);
+	url.searchParams.set("pwd", password);
+	return url.toString();
+}
+
+function buildIframeSnippet(src) {
+	if (!src) return "";
+	return `<iframe src="${src}"></iframe>`;
 }
 
 function generateRandomPassword(length = RANDOM_PASS_LENGTH) {
@@ -190,18 +204,4 @@ function buildPayload(data) {
 		createdAt: Date.now(),
 	};
 	return surl ? payload : null;
-}
-
-async function createPayloadToken(payload, xpass) {
-	const serialized = JSON.stringify(payload);
-	const randomSalt = crypto.getRandomValues(new Uint32Array(2));
-	const saltString = Array.from(randomSalt).join("-");
-	const tokenSeed = `${saltString}:${serialized}`;
-	const token = await hashToUrlSafe(tokenSeed, xpass || "");
-	try {
-		sessionStorage.setItem(`${PAYLOAD_STORAGE_PREFIX}${token}`, serialized);
-	} catch (error) {
-		console.error("写入会话数据失败", error);
-	}
-	return token;
 }

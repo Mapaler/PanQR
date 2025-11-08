@@ -30,8 +30,9 @@
 				<legend>混淆加密</legend>
 				<label for="xpass">文本密码</label><input id="xpass" name="xpass" type="text" placeholder="自动生成随机密码" />
 				<small class="field-note">系统会在每次生成前随机混淆密码，可根据需要手动修改。</small>
+				<small class="field-note">提示：设置密码后，二维码链接必须携带同样的 &pwd= 参数才能正常访问。</small>
 			</fieldset>
-			<fieldset id="storage_mode_original">
+			<fieldset id="storage_mode_original" class="display-none">
 				<legend>原始文本</legend>
 				<textarea id="original_text" name="original_text"></textarea>
 			</fieldset>
@@ -48,7 +49,8 @@
 				<label>网盘链接：<output id="panlink" name="panlink"></output></label>
 			</fieldset>
 			<hr />
-			<label>点击复制二维码图片链接：<br /><output id="svglink" name="svglink" title="点击复制">qr.svg</output></label>
+			<label>点击复制二维码图片链接（带密码）：<br /><output id="svglink" name="svglink" class="copy-output" title="点击复制">qr.svg</output></label>
+			<label>复制&lt;iframe&gt; HTML 链接：<br /><output id="svglink_iframe" name="svglink_iframe" class="copy-output" title="点击复制">&lt;iframe src=&quot;qr.svg&quot;&gt;&lt;/iframe&gt;</output></label>
 		</form>
 		<iframe id="svgimg" src="qr.svg"></iframe>
 	</div>

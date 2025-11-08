@@ -69,6 +69,19 @@ fieldset {
 	flex-direction: column;
 	gap: 8px;
 }
+#field_storage_mode {
+	flex-direction: row;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 12px 24px;
+}
+#field_storage_mode label {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 10px;
+	border-radius: 16px;
+}
 #original_text,
 #paste {
 	box-sizing: border-box;
@@ -89,7 +102,7 @@ fieldset {
 	box-sizing: border-box;
 	width: 100%;
 }
-#svglink {
+.copy-output {
 	cursor: pointer;
 	display: inline-flex;
 	align-items: center;
@@ -97,7 +110,7 @@ fieldset {
 	background: #eef2ff;
 	border-radius: 4px;
 }
-#svglink:hover {
+.copy-output:hover {
 	background-color: var(--hover-color);
 }
 

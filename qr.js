@@ -30,10 +30,30 @@
 })(document.URL);
 
 async function parseURL(url){
-	const token = url.searchParams.get("token");
-	if (!token) throw new Error("缺少数据 token");
-	const payload = loadPayload(token);
-	if (!payload) throw new Error("当前会话中未找到二维码数据");
+	const encodedPayload = url.searchParams.get("d") || url.searchParams.get("payload");
+	let payload = null;
+	if (encodedPayload) {
+		const urlPassword = url.searchParams.get("pwd")?.trim();
+		const isEncryptedPayload = encodedPayload?.[0] === "1";
+		payload = await decodePayloadFromUrl(encodedPayload, () => urlPassword || "").catch((error) => {
+			console.error("使用链接密码解密失败", error);
+			return null;
+		});
+		if (!payload && isEncryptedPayload) {
+			payload = await decodePayloadFromUrl(encodedPayload, async () => {
+				const input = window.prompt("请输入混淆密码以解密二维码内容") ?? "";
+				return input.trim();
+			}).catch((error) => {
+				console.error("解密二维码失败", error);
+				return null;
+			});
+		}
+	}
+	if (!payload) {
+		const token = url.searchParams.get("token");
+		payload = token ? loadPayload(token) : null;
+	}
+	if (!payload) throw new Error("二维码数据不存在或已过期");
 	if (payload.type === "original") {
 		return payload.text ?? "";
 	}
