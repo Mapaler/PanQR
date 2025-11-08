@@ -1,5 +1,11 @@
 :root {
-	--hover-color: #FF333344;
+	--hover-color: #ffb34755;
+	--surface-color: #ffffff;
+	--border-color: #e0e6ed;
+	--accent: #2563eb;
+	--accent-dark: #1d4ed8;
+	--text-primary: #1f2937;
+	--text-secondary: #6b7280;
 }
 .display-none {
 	display:none !important;
@@ -7,37 +13,61 @@
 html, body {
   height: 100%;
   margin: 0;
-  padding: 0;
 }
 /* 让 body 成为 flex 容器，垂直排列 */
 body {
   display: flex;
-  flex-direction: column;
+  justify-content: center;
+  background: radial-gradient(circle at top, #e0f2ff 0%, #f4f6fb 45%, #f9fafb 100%);
+  font-family: "Segoe UI", "PingFang SC", "Microsoft Yahei", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--text-primary);
+  padding: 24px;
+  box-sizing: border-box;
 }
 /* 表单占紧凑高度，但允许内部滚动（如果需要） */
-#form_input {
+.app-shell {
+  flex: 1;
+  max-width: 960px;
   display: flex;
   flex-direction: column;
-  flex: 0 1 auto; /* 不伸展，只占内容所需高度 */
-  padding: 0 16px; /* 可选：内边距 */
-  gap: 12px; /* 可选：fieldset 之间间距 */
+  gap: 16px;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
 }
 hr {
   margin: 8px 0;
 }
 h1 {
-	text-align: center;
+	margin: 0 0 4px;
+	font-size: 1.75rem;
+}
+.subtitle {
+	margin: 0;
+	color: var(--text-secondary);
 }
 /* iframe 占据剩余所有空间 */
 #svgimg {
   flex: 1; /* 关键：伸展填满剩余空间 */
-  min-height: 200px; /* 允许 iframe 在小空间中收缩 */
-  border: none; /* 可选：加边框更清晰 */
+  min-height: 320px; /* 允许 iframe 在小空间中收缩 */
+  border: 1px solid var(--border-color); /* 可选：加边框更清晰 */
   margin-top: 8px; /* 可选：与上方 label 的间距 */
+  border-radius: 16px;
+  background: var(--surface-color);
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.05);
 }
 
 fieldset {
 	border-radius: 5px;
+	border: 1px solid var(--border-color);
+	padding: 12px 16px 16px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
 }
 #original_text,
 #paste {
@@ -45,6 +75,12 @@ fieldset {
 	width: 100%;
 	height: 100px;
 	resize: vertical;
+	padding: 12px;
+	border-radius: 8px;
+	border: 1px solid var(--border-color);
+	font-size: 0.95rem;
+	font-family: inherit;
+	background: #f9fafb;
 }
 #field_storage_mode label:hover {
 	background-color: var(--hover-color);
@@ -55,6 +91,11 @@ fieldset {
 }
 #svglink {
 	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	padding: 4px 8px;
+	background: #eef2ff;
+	border-radius: 4px;
 }
 #svglink:hover {
 	background-color: var(--hover-color);
@@ -85,4 +126,98 @@ fieldset {
 	flex: 1;
 	min-width: 0; /* 防止 input 在窄容器中溢出 */
 	margin-left: 4px; /* 可选：文字和输入框之间加点空隙 */
+	padding: 8px 10px;
+	border-radius: 6px;
+	border: 1px solid var(--border-color);
+	background: #fdfdfd;
+	font-family: inherit;
+}
+
+.card {
+	background: var(--surface-color);
+	border-radius: 20px;
+	box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
+	padding: 24px;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.helper-text {
+	margin: 0;
+	color: var(--text-secondary);
+	font-size: 0.95rem;
+}
+
+.field-note {
+	color: var(--text-secondary);
+}
+
+.btn-primary {
+	background: var(--accent);
+	color: #fff;
+	border: none;
+	padding: 14px 32px;
+	border-radius: 999px;
+	font-size: 1rem;
+	font-weight: 600;
+	box-shadow: 0 10px 20px rgba(37, 99, 235, 0.25);
+	cursor: pointer;
+	transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+.btn-primary:hover {
+	background: var(--accent-dark);
+	transform: translateY(-1px);
+	box-shadow: 0 14px 24px rgba(37, 99, 235, 0.35);
+}
+.btn-primary:active {
+	transform: translateY(0);
+	box-shadow: 0 6px 12px rgba(37, 99, 235, 0.25);
+}
+.btn-primary:focus-visible {
+	outline: 2px solid var(--accent-dark);
+	outline-offset: 3px;
+}
+
+#form_input {
+	display: flex;
+	flex-direction: column;
+	flex: 0 1 auto;
+	gap: 12px;
+}
+
+label {
+	font-weight: 500;
+}
+
+output {
+	font-weight: 600;
+	color: var(--accent-dark);
+	word-break: break-all;
+}
+
+@media (max-width: 640px) {
+	body {
+		padding: 16px;
+	}
+	.app-shell {
+		gap: 12px;
+	}
+	.page-header {
+		flex-direction: column;
+		align-items: stretch;
+	}
+	.btn-primary {
+		width: 100%;
+		text-align: center;
+	}
+	.card {
+		padding: 16px;
+	}
+	.id-pwd-row {
+		flex-direction: column;
+	}
+	.id-pwd-row > label {
+		flex: 1;
+	}
 }

@@ -1,68 +1,124 @@
 const className_displayNone = "display-none";
+const RANDOM_PASS_LENGTH = 8;
+const DEFAULT_DOMAIN = "pan.baidu.com";
 
-function main(){
+function main() {
 	const form = document.getElementById("form_input");
 	const xpass = document.getElementById("xpass");
-	xpass.value = localStorage.getItem(xpass.id);
-	xpass.onchange = function(){
-		localStorage.setItem(this.id, this.value);
-	}
 	const svglink = document.getElementById("svglink");
-	svglink.onclick = async function() {
-		try {
-			await navigator.clipboard.writeText(this.textContent);
-			console.log('文本已复制到剪贴板');
-		} catch (err) {
-			console.error('复制失败:', err);
-		}
-	};
 	const svgimg = document.getElementById("svgimg");
 	const panlink = document.getElementById("panlink");
+	const paste = document.getElementById("paste");
+	const domainInput = document.getElementById("domain");
+	const surlInput = document.getElementById("surl");
+	const pwdInput = document.getElementById("pwd");
+	const pasteGenerateBtn = document.getElementById("paste_generate_btn");
+
+	if (!domainInput.value) {
+		domainInput.value = DEFAULT_DOMAIN;
+	}
 
 	const storageModeFieldsets = [
 		document.getElementById("storage_mode_surl"),
 		document.getElementById("storage_mode_original"),
 	];
-	form.onchange = function(){
-		const data = new FormData(this);
-		const storageMode = data.get("storage_mode");
-		storageModeFieldsets.forEach(field=>{
-			const disable = field.id !== `storage_mode_${storageMode}`;
-			//field.disabled = disable;
-			field.classList.toggle(className_displayNone, disable);
-		});
-		const xpass = data.get("xpass");
-		let svgUrl;
-		if (storageMode === "original") {
-			svgUrl = generateSvgUrl(data.get("original_text"), xpass);
-		} else if (storageMode === "surl") {
-			const surl = data.get("surl"), pwd = data.get("pwd"), domain = data.get("domain");
-			const panurl = panUrl(surl, pwd, domain);
-			panlink.value = panurl;
-			svgUrl = generateSvgUrl({surl, pwd, domain}, xpass);
+
+	const setRandomPassword = () => {
+		xpass.value = generateRandomPassword(RANDOM_PASS_LENGTH);
+	};
+
+	const updatePreview = async () => {
+		try {
+			const data = new FormData(form);
+			const storageMode = data.get("storage_mode");
+			storageModeFieldsets.forEach((field) => {
+				const disable = field.id !== `storage_mode_${storageMode}`;
+				field.classList.toggle(className_displayNone, disable);
+			});
+
+			const xpassValue = data.get("xpass")?.trim();
+			let svgUrl = null;
+
+			if (storageMode === "original") {
+				const originalText = data.get("original_text")?.trim();
+				svgUrl = await generateSvgUrl(originalText, xpassValue);
+				panlink.textContent = "";
+			} else {
+				const surl = data.get("surl")?.trim();
+				const pwd = data.get("pwd")?.trim();
+				const domain = data.get("domain")?.trim() || DEFAULT_DOMAIN;
+				const panurl = surl ? panUrl(surl, pwd, domain) : null;
+				panlink.textContent = panurl ? panurl.toString() : "";
+				svgUrl = await generateSvgUrl({ surl, pwd, domain }, xpassValue);
+			}
+
+			if (svgUrl) {
+				const svgHref = svgUrl.toString();
+				svglink.textContent = svgHref;
+				svgimg.src = svgHref;
+			}
+		} catch (error) {
+			console.error("生成预览失败", error);
 		}
-		svglink.value = svgUrl;
-		svgimg.src = svgUrl;
-	}
-	form.onchange();
-	
-	const paste = document.getElementById("paste");
-	const domainInput = document.getElementById("domain");
-	const surlInput = document.getElementById("surl");
-	const pwdInput = document.getElementById("pwd");
+	};
 
-	// 监听输入（包括粘贴、手动输入）
-	paste.addEventListener('input', function () {
-		const text = this.value;
+	const copyOutput = async (outputElement) => {
+		try {
+			await navigator.clipboard.writeText(outputElement.textContent);
+			console.log("文本已复制到剪贴板");
+		} catch (err) {
+			console.error("复制失败:", err);
+		}
+	};
+
+	const parseAndFillPanFields = (text) => {
 		const result = parsePanLink(text);
+		if (!result) return false;
+		if (result.domain) domainInput.value = result.domain;
+		if (result.surl) surlInput.value = result.surl;
+		if (result.pwd) pwdInput.value = result.pwd;
+		return true;
+	};
 
-		if (result) {
-			domainInput.value = result.domain;
-			surlInput.value = result.surl;
-			pwdInput.value = result.pwd;
-			
-			// 可触发 form change 以更新预览
-			form.dispatchEvent(new Event('change'));
+	const handleIncomingLink = async (text, { randomizePassword = false } = {}) => {
+		if (!text) return false;
+		paste.value = text.trim();
+		if (randomizePassword) setRandomPassword();
+		const parsed = parseAndFillPanFields(text);
+		await updatePreview();
+		return parsed;
+	};
+
+	setRandomPassword();
+	updatePreview();
+
+	const bindAsyncUpdate = () => updatePreview();
+
+	form.addEventListener("change", bindAsyncUpdate);
+	form.addEventListener("input", bindAsyncUpdate);
+	svglink.addEventListener("click", () => copyOutput(svglink));
+
+	paste.addEventListener("input", (event) => {
+		parseAndFillPanFields(event.target.value);
+	});
+
+	paste.addEventListener("paste", (event) => {
+		const pasted = event.clipboardData?.getData("text");
+		if (!pasted) return;
+		event.preventDefault();
+		handleIncomingLink(pasted, { randomizePassword: true }).catch((err) => console.error("处理粘贴内容失败", err));
+	});
+
+	pasteGenerateBtn?.addEventListener("click", async () => {
+		try {
+			const text = await navigator.clipboard.readText();
+			if (!text) {
+				console.warn("剪贴板为空，无法自动生成");
+				return;
+			}
+			await handleIncomingLink(text, { randomizePassword: true });
+		} catch (error) {
+			console.error("读取剪贴板失败", error);
 		}
 	});
 }
@@ -74,36 +130,78 @@ function parsePanLink(text) {
 	const urlObj = {
 		domain: null,
 		surl: null,
-		pwd: null
-	}
-	
-	const urlMatch = text.match(/https?:\/\/(?<domain>[^\\]+)\/s\/(?<surl>[a-zA-Z0-9_-]+)(?:[?&#](?:share_pwd|pwd)=(?<pwd>[a-zA-Z0-9]+))?/i);
-	if (urlMatch) {
+		pwd: null,
+	};
+
+	const urlMatch = text.match(/https?:\/\/(?<domain>[^/\s]+)\/s\/(?<surl>[a-zA-Z0-9_-]+)(?:[?&#](?:share_pwd|pwd)=(?<pwd>[a-zA-Z0-9]+))?/i);
+	if (urlMatch?.groups) {
 		Object.assign(urlObj, urlMatch.groups);
 	}
 
 	//提取码
 	if (!urlObj.pwd) {
 		const pwdMatch = text.match(/提取码(?:：|:)\s*(?<pwd>[a-zA-Z0-9]{4})/i);
-		if (pwdMatch) {
+		if (pwdMatch?.groups) {
 			urlObj.pwd = pwdMatch.groups.pwd;
 		}
 	}
 
-	return urlObj;
+	return urlObj.domain || urlObj.surl || urlObj.pwd ? urlObj : null;
 }
 
-function generateSvgUrl(data, xpass) {
+async function generateSvgUrl(data, xpass) {
 	const url = new URL("qr.svg", location);
-	if (xpass) url.searchParams.set("x", xpass);
-	if (typeof data === "string") {
-		if (data) url.searchParams.set("txt", xpass ? encryptToUrlSafe(data, xpass) : data);
-	} else {
-		const {surl, pwd, domain} = data;
-		if (domain && domain !== "pan.baidu.com") url.searchParams.set("d", domain);
-		url.searchParams.set("s", xpass ? encryptToUrlSafe(surl, xpass) : surl);
-		url.searchParams.set("p", xpass ? encryptToUrlSafe(pwd, xpass) : pwd);
-	}
+	const payload = buildPayload(data);
+	if (!payload) return null;
+	const token = await createPayloadToken(payload, xpass);
+	url.searchParams.set("token", token);
+	url.searchParams.set("mode", payload.type);
 	return url;
 }
+
+function generateRandomPassword(length = RANDOM_PASS_LENGTH) {
+	const charset = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+	const randomValues = (crypto?.getRandomValues?.(new Uint32Array(length)) ?? Array.from({ length }, () => Math.floor(Math.random() * charset.length)));
+	let result = "";
+	for (let i = 0; i < length; i++) {
+		result += charset[randomValues[i] % charset.length];
+	}
+	return result;
+}
+
 window.onload = main;
+
+function buildPayload(data) {
+	if (typeof data === "string") {
+		const trimmed = data?.trim();
+		if (!trimmed) return null;
+		return {
+			type: "original",
+			text: trimmed,
+			createdAt: Date.now(),
+		};
+	}
+	const surl = data?.surl?.trim();
+	const payload = {
+		type: "surl",
+		surl,
+		pwd: data?.pwd?.trim() || "",
+		domain: data?.domain?.trim() || DEFAULT_DOMAIN,
+		createdAt: Date.now(),
+	};
+	return surl ? payload : null;
+}
+
+async function createPayloadToken(payload, xpass) {
+	const serialized = JSON.stringify(payload);
+	const randomSalt = crypto.getRandomValues(new Uint32Array(2));
+	const saltString = Array.from(randomSalt).join("-");
+	const tokenSeed = `${saltString}:${serialized}`;
+	const token = await hashToUrlSafe(tokenSeed, xpass || "");
+	try {
+		sessionStorage.setItem(`${PAYLOAD_STORAGE_PREFIX}${token}`, serialized);
+	} catch (error) {
+		console.error("写入会话数据失败", error);
+	}
+	return token;
+}
